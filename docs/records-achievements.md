@@ -30,8 +30,10 @@ and separation from regular-run achievements and notifications.
 
 ## Completionist Achievement
 
-**Completionist** (`all_achievements`) unlocks once all six other achievements
-have been earned in the same local profile, including **Survival Champion**.
+**Completionist** (`all_achievements`) unlocks once a fixed set of six achievements
+has been earned in the same local profile: First Flight, First Contact, Ace Pilot,
+Still Flying, Top That and Survival Champion. Style achievements from 3.9, hidden
+titles and later additions do not change its requirements or progress denominator.
 It does not require itself. The final prerequisite may be earned in a regular
 run or the survival challenge. Its entry displays **Progress: X/6**, counting
 only the six prerequisites, and keeps the unlock date visible after completion.
@@ -43,7 +45,13 @@ Existing profiles that already have all six prerequisites receive Completionist
 on load, using the latest prerequisite unlock time. This backfill is saved
 without replaying old notifications or changing records or existing unlock
 times. Profiles missing any prerequisite keep Completionist locked. The
-existing version-1 profile format is preserved.
+existing version-1 profile format is preserved. Unrelated later achievements do
+not affect the backfilled unlock date.
+
+The authoritative requirements are 3.11 and 3.12 in
+[`teams/Chinese_can_fly.md`](../teams/Chinese_can_fly.md), tracked by
+[KAN-31](https://mioyoung0428.atlassian.net/browse/KAN-31). The achievement enum
+order intentionally puts Survival Champion before Top That; saved IDs are unchanged.
 
 `CompletionistAchievementTest` covers each of the six possible final
 prerequisites, one-time unlocks, notification routing, persistence and older

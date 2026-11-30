@@ -15,7 +15,8 @@ class CompletionistAchievementTest {
     @TempDir Path directory;
 
     @ParameterizedTest
-    @EnumSource(value = Achievement.class, names = "ALL_ACHIEVEMENTS", mode = EnumSource.Mode.EXCLUDE)
+    @EnumSource(value = Achievement.class, names = { "FIRST_RUN", "FIRST_ENEMY", "TWENTY_ENEMIES",
+            "SIXTY_SECONDS", "BEAT_HIGH_SCORE", "SURVIVAL_CHALLENGE" })
     void everyPrerequisiteCanBeLastAndUnlocksOnlyOnce(final Achievement last) throws Exception {
         Path file = directory.resolve("profile.properties");
         Map<String, Long> earned = prerequisitesExcept(last);
@@ -77,7 +78,7 @@ class CompletionistAchievementTest {
             service.close();
         }
         ProfileSnapshot saved = new ProfileStore(file).load();
-        assertEquals(Achievement.values().length, saved.getUnlockTimes().size());
+        assertEquals(7, saved.getUnlockTimes().size());
         assertEquals(Long.valueOf(2000), saved.getUnlockTimes().get("all_achievements"));
         assertEquals("previous", saved.getRecords().get(0).getRunId());
         for (Map.Entry<String, Long> entry : earned.entrySet())
@@ -98,8 +99,10 @@ class CompletionistAchievementTest {
 
     private static Map<String, Long> prerequisitesExcept(final Achievement missing) {
         Map<String, Long> earned = new LinkedHashMap<>();
-        for (Achievement achievement : Achievement.values()) {
-            if (achievement != Achievement.ALL_ACHIEVEMENTS && achievement != missing)
+        for (Achievement achievement : List.of(Achievement.FIRST_RUN, Achievement.FIRST_ENEMY,
+                Achievement.TWENTY_ENEMIES, Achievement.SIXTY_SECONDS,
+                Achievement.BEAT_HIGH_SCORE, Achievement.SURVIVAL_CHALLENGE)) {
+            if (achievement != missing)
                 earned.put(achievement.getId(), 1000L);
         }
         return earned;
