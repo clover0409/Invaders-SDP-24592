@@ -123,7 +123,8 @@ class SurvivalChallengeTest {
         challenge.update();
         assertEquals(0, challenge.getGameState().getLivesRemaining());
         assertEquals(AccidentReport.ENEMY_COLLISION, challenge.getAccidentReport());
-        assertEquals("双方对路权存在分歧", challenge.getAccidentReport().getMessage());
+        assertEquals("Both pilots disagreed on who had right of way.",
+                challenge.getAccidentReport().getMessage());
     }
 
     @Test
