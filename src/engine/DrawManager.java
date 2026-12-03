@@ -864,12 +864,7 @@ public final class DrawManager {
         if (report == null)
             return;
         String message = report.getMessage();
-        Font font = new Font(Font.SANS_SERIF, Font.PLAIN, 14);
-        if (font.canDisplayUpTo(message) >= 0) {
-            font = fontRegular.deriveFont(11f);
-            message = report.getFallback();
-        }
-        backBufferGraphics.setFont(font);
+        backBufferGraphics.setFont(fontRegular.deriveFont(11f));
         backBufferGraphics.setColor(Color.YELLOW);
         int textWidth = backBufferGraphics.getFontMetrics().stringWidth(message);
         backBufferGraphics.drawString(message, (screen.getWidth() - textWidth) / 2, y);
