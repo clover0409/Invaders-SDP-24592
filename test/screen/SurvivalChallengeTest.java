@@ -128,6 +128,20 @@ class SurvivalChallengeTest {
     }
 
     @Test
+    void aBulletHitAndAShipCollisionInTheSameFrameReportTheBullet() throws Exception {
+        InfiniteGameScreen challenge = newChallenge();
+        startGameplay(challenge);
+        Ship player = ship(challenge);
+        queueHit(challenge);
+        enemies(challenge).add(new ZigzagEnemyShip(player.getPositionX(),
+                player.getPositionY(), SpriteType.EnemyShipA1, 1));
+        challenge.update();
+        assertEquals(0, challenge.getGameState().getLivesRemaining());
+        assertEquals(AccidentReport.ENEMY_PROJECTILE, challenge.getAccidentReport(),
+                "The bullet is resolved first and costs the only life");
+    }
+
+    @Test
     void aFatalHitEndsTheChallengeAndFreezesTheTime() throws Exception {
         InfiniteGameScreen challenge = newChallenge();
         startGameplay(challenge);
