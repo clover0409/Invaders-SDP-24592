@@ -1,7 +1,7 @@
 # Kanban 流动与质量实践复盘 / Kanban Flow and Quality Review (KAN-21)
 
-> **状态 / Status：中期版本 / Interim.** 第 1 节数据截至 2026-12-04 02:00；第 2–4 节的"当前"数字和第 4 节的处理结果截至 2026-12-04 15:20（Asia/Seoul），02:00 的数字单独标注。KAN-21 依赖 KAN-19（集成候选版本的构建与回归），KAN-19 仍为"待办"，因此集成回归部分待 KAN-19 完成后补充。
-> Section 1 is as of 2026-12-04 02:00. The "current" figures in sections 2–4 and the outcomes in section 4 are as of 2026-12-04 15:20 (Asia/Seoul); 02:00 figures are labelled as such. KAN-21 depends on KAN-19 (integration build and regression run), which is still To Do, so the integration-regression section must be refreshed once KAN-19 is done.
+> **状态 / Status：最终版本 / Final.** 第 1 节数据截至 2026-12-04 02:00；第 2–4 节的"当前"数字和第 4 节的处理结果截至 2026-12-04 15:20（Asia/Seoul），02:00 的数字单独标注。KAN-19（集成构建与回归）已于 2026-12-04 19:11 完成，其结果和最终的看板数字（截至 2026-12-04 21:10）见第 6 节。
+> Section 1 is as of 2026-12-04 02:00. The "current" figures in sections 2–4 and the outcomes in section 4 are as of 2026-12-04 15:20 (Asia/Seoul); 02:00 figures are labelled as such. KAN-19 (integration build and regression) was completed at 2026-12-04 19:11; its results and the final board figures (as of 2026-12-04 21:10) are in section 6.
 >
 > 来源 / Sources: Jira project KAN (38 work items, status changelog, time-tracking fields, comments) and the pull requests, reviews and comments of `clover0409/Invaders-SDP-24592` (#1–#32).
 > 样本很小（32 个 PR、7 名成员、约 11 周），下列数字只描述本项目发生了什么，不能当作因果证明。
@@ -111,7 +111,36 @@ There is no bug issue type in Jira, so **regression defects found after merging 
 7. **为不稳定测试开一张卡 / Open a card for the flaky test.** 依据：关机压力测试在 Windows 上偶发失败，目前没有工作项跟踪（第 4 节）。
    Evidence: the shutdown stress test intermittently fails on Windows and no work item tracks it (section 4).
 
-## 6. 待 KAN-19 完成后补充 / To add after KAN-19
+## 6. 集成结果与最终数字 / Integration results and final figures
 
-- 集成候选版本的提交 ID、构建与回归结果、整局验证结果 / Integration candidate commit, build and regression results, full-run checks.
-- 届时重新统计第 2、3 节的数字 / Recount sections 2 and 3 at that point.
+### 6.1 KAN-19 集成构建与回归 / KAN-19 integration build and regression
+
+结果由 Mio 记录在 KAN-19，本节只做汇总；未重新运行。 / Recorded by Mio on KAN-19 and summarized here; not re-run for this review.
+
+| 检查 / Check | 对象 / Target | 结果 / Result |
+| --- | --- | --- |
+| 构建 / Build (`scripts/build.ps1`, JDK 21) | 候选版本 / candidate `1f47d4a` + #34 + #35 | 通过，149 个源文件 / Pass, 149 source files |
+| `./gradlew check` | 同上 / same | 574 项 JUnit 通过、0 失败、4 项环境相关跳过；Spotless、测试登记检查和独立冒烟套件通过 / 574 passed, 0 failed, 4 environment-dependent skips; Spotless, test-registration check and standalone smoke suites passed |
+| 启动 / Launch (isolated save directory) | 同上 / same | 到达标题画面，日志无错误，退出码 0 / Reached the title screen, no log errors, exit code 0 |
+| 场景脚本 / Scenario script (real `RecordsService`) | 同上 / same | 23 项全部通过：正常结束、中途退出、成就、重启恢复、档案损坏恢复 / 23 of 23 passed: normal end, mid-run quit, achievements, restart, corrupted-profile recovery |
+| 代码与渲染核验 / Code and render checks | 最终 main / final main `917eea4`（与候选版本代码树相同 / same tree as the candidate） | Records 翻页、通知、幽灵与分数差、每关战报、商店与 Hangar、60 秒生存相关测试通过；50 个音频路径都存在 / Records paging, notifications, ghost and score difference, stage report, shop and Hangar, and survival tests pass; all 50 audio paths exist |
+
+**局限 / Limits:** 没有逐项人工试玩（声音是否实际播放、手感需要人确认）；跨组依赖 DEP-1/2/3 没有对接方，只做了本地接线。测试中发现 `RecordsService` 本身按 run ID 去重、不检查局是否已放弃，放弃判定在 `Core`/`InfiniteGameScreen` 中完成，目前游戏路径正确，仅供评审参考。
+No item-by-item manual playthrough was done (actual sound and feel need a person), and the cross-team dependencies DEP-1/2/3 had no counterpart, so only local wiring was checked. Testing also noted that `RecordsService` deduplicates by run ID only and does not itself reject abandoned runs; `Core`/`InfiniteGameScreen` enforce that, so the game paths are correct.
+
+### 6.2 最终看板数字 / Final board figures (2026-12-04 21:10)
+
+| 项目 / Item | 02:00 | 15:20（第 2 节 / section 2） | 21:10 |
+| --- | --- | --- | --- |
+| 已完成 / Done | 4 of 38 | 见第 2 节 / see section 2 | **35 of 38** |
+| 未完成 / Open | 34 | — | 3：KAN-7（长篇故事，进行中 / epic, in progress）、KAN-21（本卡 / this card）、KAN-22（展示材料，待办 / presentation, to do） |
+| 记录了工时的工作项 / Items with time logged | 0 | — | 3（KAN-11、KAN-12、KAN-27，合计 6.5 h / 6.5 h in total） |
+
+- 12-04 一天内有 35 次移到"已完成"，集中在 13 点（10 次）、16 点（8 次）和 18 点（6 次）。这说明第 2 节"PR 和卡片一起移动"的问题在最后一天被集中补齐，而不是随 PR 同步进行。
+  35 moves to Done were recorded on 12-04, bunched at 13:00 (10), 16:00 (8) and 18:00 (6). The board caught up with the PRs in batches on the last day rather than moving with each PR (section 2, recommendation 2).
+- 工时只覆盖 3 of 38 项，估算偏差仍然无法计算；建议 1 依然成立。
+  Time is logged on only 3 of 38 items, so estimate variance still cannot be calculated; recommendation 1 still applies.
+- 截至本次更新，PR 共 35 个（#1–#35）。第 3 节的评审等待时间没有在 21:10 重新统计，仍以 15:20 的数字为准。
+  There are now 35 PRs (#1–#35). The review-wait figures in section 3 were not recounted at 21:10 and remain as of 15:20.
+- 建议 7 的不稳定测试仍没有工作项；KAN-19 的运行中没有出现失败，但一次通过不能说明问题已经消失。
+  The flaky test in recommendation 7 still has no work item. KAN-19's run had no failures, but one clean run does not show the problem is gone.
