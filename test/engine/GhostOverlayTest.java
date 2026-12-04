@@ -68,7 +68,30 @@ class GhostOverlayTest {
         draw.drawGhostReplay(screen, player, ghost, 0, 0);
         int[] after = buffer.getRGB(x, y, player.getWidth(), player.getHeight(), null, 0, player.getWidth());
         assertArrayEquals(before, after, "the ghost label must not be drawn over the player ship");
+        Path dir = Path.of("out", "ghost-preview");
+        Files.createDirectories(dir);
+        ImageIO.write(buffer, "png", dir.resolve("right-edge.png").toFile());
         draw.completeDrawing(screen);
+    }
+
+    @Test
+    void replayFromWiderWindowIsVisibleAtTheCurrentRightEdge() throws Exception {
+        DrawManager draw = Core.getDrawManager();
+        for (int width : new int[] { 320, 432 }) {
+            Screen screen = new Screen(width, 490, 60);
+            Ship player = new Ship(20, 460);
+            GhostTrack ghost = new GhostTrack(GhostTrack.Mode.CAMPAIGN, "wide-recording", 100,
+                    new int[] { 5000 }, new int[] { 50 });
+            draw.initDrawing(screen);
+            BufferedImage buffer = currentBuffer();
+            int x = width - player.getWidth();
+            int y = player.getPositionY();
+            int[] before = buffer.getRGB(x, y, player.getWidth(), player.getHeight(), null, 0, player.getWidth());
+            draw.drawGhostReplay(screen, player, ghost, 0, 0);
+            int[] after = buffer.getRGB(x, y, player.getWidth(), player.getHeight(), null, 0, player.getWidth());
+            assertFalse(java.util.Arrays.equals(before, after), "ghost should be visible at the right edge");
+            draw.completeDrawing(screen);
+        }
     }
 
     private static BufferedImage currentBuffer() throws Exception {
