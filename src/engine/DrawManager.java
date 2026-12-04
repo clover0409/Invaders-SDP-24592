@@ -351,21 +351,23 @@ public final class DrawManager {
             final long activeMillis, final int currentScore) {
         if (ghost == null || ghost.getSampleCount() == 0) return;
         int index = ghost.sampleIndexAt(activeMillis);
+        int maxX = Math.max(0, screen.getWidth() - player.getWidth());
+        int ghostX = Math.max(0, Math.min(ghost.getPosition(index), maxX));
         Graphics2D g = (Graphics2D) backBufferGraphics;
         Composite previous = g.getComposite();
         try {
             g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.35f));
-            drawEntity(player, ghost.getPosition(index), player.getPositionY());
+            drawEntity(player, ghostX, player.getPositionY());
         } finally {
             g.setComposite(previous);
         }
         String label = ghostScoreLabel(ghost, activeMillis, currentScore);
         g.setFont(fontRegular);
         int width = g.getFontMetrics().stringWidth(label);
-        int x = Math.max(4, screen.getWidth() - width - 8);
+        int x = Math.max(4, screen.getWidth() - width - 16);
         // Sit on the row above the player ship so the label never covers the
         // ship or the ghost when the player moves to the right edge.
-        int baseline = player.getPositionY() - g.getFontMetrics().getDescent() - 4;
+        int baseline = player.getPositionY() - g.getFontMetrics().getDescent() - 10;
         g.setColor(new Color(0, 0, 0, 180));
         g.fillRect(x - 3, baseline - g.getFontMetrics().getAscent(), width + 6,
                 g.getFontMetrics().getHeight());
