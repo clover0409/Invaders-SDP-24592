@@ -95,4 +95,3 @@ class HudGameplayVerificationTest {
         return (BufferedImage) f.get(null);
     }
 }
-
