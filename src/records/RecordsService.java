@@ -494,6 +494,10 @@ public final class RecordsService {
         this.saveError="Saving profile...";
         this.writer.execute(new Runnable() {
             public void run() {
+                // Every snapshot holds the whole profile, so a newer queued save makes this one
+                // redundant. Skipping it keeps the queue short enough to drain on shutdown even
+                // when each write is slow (for example on Windows).
+                synchronized (RecordsService.this) { if (revision != saveRevision) return; }
                 String error=null;
                 try { store.write(state); }
                 catch (IOException exception) { error="Save failed; previous data was preserved: "+exception.getMessage(); }
