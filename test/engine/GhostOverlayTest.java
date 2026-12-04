@@ -127,4 +127,3 @@ class GhostOverlayTest {
         return (BufferedImage) field.get(null);
     }
 }
-
